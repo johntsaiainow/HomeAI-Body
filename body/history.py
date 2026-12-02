@@ -7,9 +7,11 @@ from pathlib import Path
 LOG_DIR = Path(__file__).resolve().parents[1] / 'logs/dialogue'
 
 
-def save(role, text):
+def save(role, text, *, sources=None):
     now = datetime.now().astimezone()
     record = {'time': now.isoformat(), 'role': role, 'text': text}
+    if sources:
+        record['sources'] = sources
     LOG_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd = os.open(str(LOG_DIR / f'{now:%Y-%m-%d}.jsonl'),
                  os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)

@@ -2,6 +2,7 @@
 import argparse
 import json
 from history import save, recent
+from wiki_links import link_path, message_html, normalize_sources
 from pathlib import Path
 
 import sys
@@ -47,11 +48,11 @@ def main():
 
     from PySide6.QtCore import Qt, QUrl, QTimer, QEvent
     from PySide6.QtNetwork import QLocalServer
-    from PySide6.QtGui import QPixmap, QPalette, QColor
+    from PySide6.QtGui import QPixmap, QPalette, QColor, QTextCursor
     from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
     from PySide6.QtMultimediaWidgets import QVideoWidget
     from PySide6.QtWidgets import (QApplication, QHBoxLayout, QGridLayout, QLabel, QPushButton,
-                                    QStackedWidget, QVBoxLayout, QWidget, QPlainTextEdit, QLineEdit, QSlider, QComboBox, QScrollArea, QSplitter)
+                                    QStackedWidget, QVBoxLayout, QWidget, QPlainTextEdit, QTextBrowser, QDialog, QLineEdit, QSlider, QComboBox, QScrollArea, QSplitter)
 
     class Body(QWidget):
         def __init__(self):
@@ -159,10 +160,12 @@ def main():
             self.splitter.setSizes([650, 530])
             self.splitter.splitterMoved.connect(lambda *_: self.update_image())
             root_layout.addWidget(self.splitter)
-            self.chat = QPlainTextEdit()
+            self.chat = QTextBrowser()
+            self.chat.setOpenLinks(False)
+            self.chat.anchorClicked.connect(self.open_wiki_source)
             self.chat.setReadOnly(True)
             self.chat.setPlaceholderText('Your conversation will appear here')
-            self.chat.setMaximumBlockCount(1000)
+            self.chat.document().setMaximumBlockCount(1000)
             self.chat.setMinimumHeight(160)
             self.chat.setMaximumHeight(320)
             from PySide6.QtWidgets import QTabWidget
@@ -173,9 +176,9 @@ def main():
             try:
                 for record in recent():
                     label = 'You' if record['role'] == 'user' else 'Neris-A'
-                    self.chat.appendPlainText(f"{label}：{record['text']}\n")
+                    self.append_dialogue(label, record['text'], record.get('sources'))
             except OSError as error:
-                self.chat.appendPlainText(f'Could not load history: {error}')
+                self.append_dialogue('Neris-A', f'Could not load history: {error}')
             prompt_row = QHBoxLayout()
             self.prompt = QLineEdit()
             self.prompt.setPlaceholderText('Command Prompt: type a message or music request')
@@ -411,6 +414,33 @@ def main():
         def mark_activity(self):
             if self.sleep_policy.touch():
                 self.play_action('idle')
+
+        def append_dialogue(self, label, text, sources=None):
+            cursor = self.chat.textCursor()
+            cursor.movePosition(QTextCursor.MoveOperation.End)
+            cursor.insertHtml(message_html(label, text, sources))
+            cursor.insertBlock()
+            self.chat.verticalScrollBar().setValue(self.chat.verticalScrollBar().maximum())
+
+        def open_wiki_source(self, url):
+            path = link_path(url.toString(QUrl.ComponentFormattingOption.FullyEncoded))
+            if path is None:
+                return
+            try:
+                markdown = path.read_text(encoding='utf-8')
+            except (OSError, UnicodeError):
+                self.status.setText('Could not open the Wiki Markdown file.')
+                return
+            dialog = QDialog(self)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.setWindowTitle(path.name)
+            dialog.resize(760, 620)
+            layout = QVBoxLayout(dialog)
+            reader = QPlainTextEdit(dialog)
+            reader.setReadOnly(True)
+            reader.setPlainText(markdown)
+            layout.addWidget(reader)
+            dialog.show()
 
         def check_sleep(self):
             if self.sleep_policy.poll(music_playing=self.music_mode == 'playing',
@@ -1007,11 +1037,11 @@ def main():
                     if role == 'user' or not text.startswith('[Observation]'):
                         self.mark_activity()
                     label = 'You' if role == 'user' else 'Neris-A'
-                    self.chat.appendPlainText(f'{label}：{text}\n')
-                    self.chat.verticalScrollBar().setValue(self.chat.verticalScrollBar().maximum())
+                    sources = normalize_sources(command.get('sources')) if role == 'assistant' else []
+                    self.append_dialogue(label, text, sources)
                     try:
                         if command.get('persisted') is not True:
-                            save(role, text)
+                            save(role, text, sources=sources)
                         result = {'ok': True, 'type': 'dialogue', 'saved': True}
                     except OSError as error:
                         self.status.setText(f'Could not save conversation: {error}')

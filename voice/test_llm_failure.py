@@ -20,7 +20,7 @@ class FailureTests(unittest.TestCase):
         metrics.parse_result.side_effect=ValueError('No completed assistant message')
         run=Mock(return_value=SimpleNamespace(returncode=code,stdout=stdout,stderr='private diagnostic'))
         env=dict(re=re,time=time,Path=Path,dialogue=lambda *a:None,notify=lambda *a:None,
-                 waiting_song_until=0,preview_process=None,summarize_wiki=Mock(),AGENT_WORK_DIR=str(ROOT),
+                 waiting_song_until=0,preview_process=None,summarize_wiki=Mock(),run_local_wiki_prompt=Mock(),AGENT_WORK_DIR=str(ROOT),
                  model_router=SimpleNamespace(handle_command=lambda *a,**kw:None,pi_command=lambda p:['pi','test']),
                  speech_service=SimpleNamespace(selected=lambda:'zh',instruction=lambda lang:''),
                  subprocess=SimpleNamespace(run=run,TimeoutExpired=subprocess.TimeoutExpired),

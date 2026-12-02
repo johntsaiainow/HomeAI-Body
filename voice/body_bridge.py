@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'body'))
 from history import save
+from wiki_links import normalize_sources
 
 SOCKET = Path(__file__).resolve().parents[1] / 'body/control.sock'
 
@@ -18,14 +19,15 @@ def notify(action):
     return send({'action': action})
 
 
-def dialogue(role, text):
+def dialogue(role, text, *, sources=None):
+    sources = normalize_sources(sources)
     saved = False
     try:
-        save(role, text)
+        save(role, text, sources=sources)
         saved = True
     except OSError as error:
         print(f'對話存檔失敗：{error}', file=sys.stderr)
-    return send({'type': 'dialogue', 'role': role, 'text': text, 'persisted': saved})
+    return send({'type': 'dialogue', 'role': role, 'text': text, 'persisted': saved, 'sources': sources})
 
 
 def send(message):
