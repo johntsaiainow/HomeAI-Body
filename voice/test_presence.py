@@ -57,12 +57,15 @@ class NotificationTests(unittest.TestCase):
         import perception
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(perception, 'ROOT', Path(directory)), \
+                 patch.object(perception, 'record_wiki') as wiki, \
                  patch.object(perception, 'dialogue') as chat, \
                  patch.object(perception, '_last_object_notice', {}), \
                  patch.object(perception.time, 'monotonic', side_effect=[0, 10]):
                 perception.record({'type': 'appeared', 'class_name': 'cup', 'first_seen': 'start'})
                 perception.record({'type': 'disappeared', 'class_name': 'cup', 'last_seen': 'end'})
                 self.assertEqual(chat.call_count, 1)
+                self.assertEqual(wiki.call_count, 2)
+                self.assertIn('杯子', wiki.call_args.args[1])
                 files = list((Path(directory) / 'logs/observations').glob('*.jsonl'))
                 events = [json.loads(line) for line in files[0].read_text().splitlines()]
                 self.assertEqual(len(events), 2)

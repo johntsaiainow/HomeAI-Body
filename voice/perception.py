@@ -12,6 +12,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'voice'))
 from body_bridge import dialogue, send
+from llm_wiki import OBJECT_NAMES, record as record_wiki
 
 
 def now():
@@ -73,6 +74,15 @@ def record(event):
         text = (f"[Observation] Object class no longer detected: {event['class_name']}; "
                 f"last seen {event['last_seen']}; confirmed absent {event['time']}. "
                 'May be occluded or missed by the detector.')
+    if object_event:
+        label = OBJECT_NAMES.get(name, name)
+        if label != name:
+            label = f'{label}（{name}）'
+        observation = (
+            f'攝影機偵測到{label}。' if event['type'] == 'appeared'
+            else f'攝影機已連續一段時間未偵測到{label}，可能遭遮擋或漏判。'
+        )
+        record_wiki('seen', observation, datetime.fromisoformat(event['time']))
     if show_in_chat:
         dialogue('assistant', text)
     print(text + ('' if show_in_chat else ' [chat notification suppressed]'), flush=True)

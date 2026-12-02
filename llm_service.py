@@ -1,4 +1,6 @@
 """Manage only Neris-started LM Studio HTTP servers; never unload models/kill LM Studio."""
+from lmstudio_load_config import load_args
+import model_router
 import http.client
 import json
 import os
@@ -76,6 +78,13 @@ def save_owner(cli,port):
 
 
 def selected_model(cfg):
+    try:
+        mode, provider, model = model_router.current()
+    except FileNotFoundError:
+        pass
+    else:
+        return model if mode in ('local', 'qwen') and provider == cfg['provider'] else None
+
     if cfg.get('model'):return cfg['model']
     selection={}
     for path in (Path.home()/'.pi/agent/settings.json',ROOT/'.pi/settings.json'):
@@ -93,7 +102,7 @@ def model_ready(cfg):
     if any(row.get('identifier')==expected for row in rows):return True,'LLM server and model ready'
     if rows:return False,'Server ready; another model is loaded, left untouched'
     if not cfg['autoload_model']:return False,'Server ready; selected model is not loaded'
-    run(cfg['cli'],['load',expected,'--identifier',expected,'--yes','--no-engine-config-file'],180)
+    run(cfg['cli'],['load',expected,'--identifier',expected,'--yes',*load_args(expected)],180)
     rows=json.loads(run(cfg['cli'],['ps','--json'],20))
     if isinstance(rows,dict):rows=rows.get('models',[])
     ready=any(row.get('identifier')==expected for row in rows)
@@ -122,7 +131,7 @@ def ensure():
             save_owner(cli,port)
         if not reachable(port):raise RuntimeError('LLM HTTP endpoint is not ready')
         try:ready,message=model_ready(cfg)
-        except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired):
+        except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.TimeoutExpired):
             ready=False;message='Server ready; model load/check failed (see LLM log)'
         return {'server_ready':True,'model_ready':ready,'message':message}
     except (OSError,ValueError,TypeError,RuntimeError,subprocess.TimeoutExpired) as error:

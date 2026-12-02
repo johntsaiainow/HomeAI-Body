@@ -103,14 +103,23 @@ def handle_command(text, english=False):
         return f'Model selection failed ({type(error).__name__}).' if english else f'模型切換失敗（{type(error).__name__}）。'
 
 
-def pi_command(prompt):
-    _, provider, model = current()
+def pi_command(prompt, *, local_text_only=False):
+    mode, provider, model = current()
+    options = []
+    if local_text_only:
+        if mode != 'local' or provider != 'neris-a':
+            raise ValueError('Local model profile is required')
+        options = [
+            '--no-tools', '--no-extensions', '--no-mcp', '--no-skills',
+            '--no-context-files', '--no-prompt-templates',
+        ]
     return [
         "pi",
         "--provider", provider,
         "--model", model,
         "--mode", "json",
         "--no-session",
+        *options,
         prompt,
     ]
 

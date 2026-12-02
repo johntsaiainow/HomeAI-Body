@@ -46,7 +46,10 @@ env=dict(__file__=str(Path(__file__).with_name('agent.py')),Path=Path,Model=lamb
          is_playing_audio=types.SimpleNamespace(is_set=lambda:False),
          is_playing_music=types.SimpleNamespace(is_set=lambda:False),
          notify=lambda *args:None,command_queue=queue,cc=types.SimpleNamespace(convert=lambda t:t))
-with patch.dict(sys.modules,{'asr_client':types.SimpleNamespace(BreezeClient=Client)}):
+memory = types.SimpleNamespace(record_speech=Mock())
+modules = {'asr_client': types.SimpleNamespace(BreezeClient=Client), 'llm_wiki': memory,
+           'pi_wiki': types.SimpleNamespace(command=lambda text: None)}
+with patch.dict(sys.modules, modules):
     exec(compile(ast.Module(body=[function],type_ignores=[]),'listener-test','exec'),env)
     try: env['listen_vad_loop']()
     except Done: pass
@@ -54,8 +57,10 @@ queue.put.assert_called_once()
 print('PASS Chinese streams to Vosk without loading or calling Whisper')
 queue.reset_mock()
 env['speech_service']=types.SimpleNamespace(selected=lambda:'en',backend=lambda language:'vosk')
-with patch.dict(sys.modules,{'asr_client':types.SimpleNamespace(BreezeClient=Client)}), patch.object(Path,'is_file',return_value=True):
+with patch.dict(sys.modules, modules), patch.object(Path,'is_file',return_value=True):
     try: env['listen_vad_loop']()
     except Done: pass
 queue.put.assert_called_once()
 print('PASS English uses Vosk streaming when the model is ready')
+
+assert memory.record_speech.call_count == 2

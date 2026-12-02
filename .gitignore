@@ -6,6 +6,7 @@
 !/llm_service.py
 !/model_router.py
 !/model_lifecycle.py
+!/lmstudio_load_config.py
 !/install-comfyui.sh
 !/start-comfyui.sh
 !/download-t5.sh

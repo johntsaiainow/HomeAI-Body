@@ -10,6 +10,33 @@ import model_lifecycle as lifecycle
 import model_router
 
 class SwitchTests(unittest.TestCase):
+
+    def test_invalid_model_config_does_not_unload(self):
+        from unittest.mock import patch
+        import model_lifecycle as lifecycle
+
+        current = [{
+            "type": "llm",
+            "identifier": "google/gemma-4-12b-qat",
+            "status": "idle",
+            "queued": 0,
+        }]
+
+        with patch.object(
+            lifecycle, "loaded", return_value=current
+        ), patch.object(
+            lifecycle, "run"
+        ) as run, patch.object(
+            lifecycle, "load_args",
+            side_effect=ValueError("Unknown model")
+        ):
+            with self.assertRaises(ValueError):
+                lifecycle.prepare(
+                    "local", "neris-a", "unknown/model"
+                )
+
+            run.assert_not_called()
+
     def row(self,identifier,status='idle',kind='llm'):
         return {'identifier':identifier,'type':kind,'status':status}
     def test_unload_before_load_and_verify(self):
@@ -18,8 +45,8 @@ class SwitchTests(unittest.TestCase):
         def run(args):
             calls.append(args)
             return json.dumps(rows.pop(0)) if args==['ps','--json'] else ''
-        with patch.object(lifecycle,'run',side_effect=run):lifecycle.prepare('local','neris-a','new')
-        self.assertLess(calls.index(['unload','old']), calls.index(['load','new','--identifier','new','--yes']))
+        with patch.object(lifecycle,'load_args',return_value=['--context-length','16384','--parallel','2']), patch.object(lifecycle,'run',side_effect=run):lifecycle.prepare('local','neris-a','new')
+        self.assertLess(calls.index(['unload','old']), calls.index(['load','new','--identifier','new','--yes','--context-length','16384','--parallel','2']))
     def test_cloud_unloads_but_never_loads_or_touches_embeddings(self):
         with patch.object(lifecycle,'run',side_effect=[json.dumps([self.row('old'),self.row('embed',kind='embedding')]),'',json.dumps([self.row('embed',kind='embedding')])]) as run:
             lifecycle.prepare('online','openai','cloud')

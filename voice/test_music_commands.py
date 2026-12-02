@@ -26,7 +26,7 @@ class CommandTests(unittest.TestCase):
         function=next(n for n in source.body if isinstance(n,ast.FunctionDef) and n.name=='process_pi_agent_command')
         env={'re':re,'dialogue':lambda *a:None,'notify':lambda *a:None,'waiting_song_until':99999999,'preview_process':None,
              'model_router':SimpleNamespace(handle_command=lambda *a, **kw:None),
-             'speech_service':music_commands.speech_service}
+             'speech_service':music_commands.speech_service, 'summarize_wiki':None}
         exec(compile(ast.Module(body=[function],type_ignores=[]),'agent-route-test','exec'),env)
         with patch.object(music_commands.music,'replay',return_value={'ok':True,'path':'/tmp/Fixture.wav'}):
             self.assertIn('Fixture',env['process_pi_agent_command']('重播'))

@@ -8,6 +8,7 @@ import subprocess
 from collections import Counter
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'body'))
 import speech_service
+from llm_wiki import OBJECT_NAMES, record
 
 
 def describe():
@@ -42,40 +43,31 @@ def describe():
         )
 
         if not objects:
-            return message(
+            response = message(
                 '這次沒有辨識到足夠確定的物件，不代表前方沒有東西。',
                 'I could not confidently identify any objects. '
                 'That does not mean nothing is there.')
-
-        names = {
-            'person': '人', 'chair': '椅子',
-            'bottle': '瓶子', 'cup': '杯子',
-            'laptop': '筆記型電腦', 'tv': '螢幕',
-            'cell phone': '手機', 'keyboard': '鍵盤',
-            'mouse': '滑鼠', 'book': '書',
-            'cat': '貓', 'dog': '狗',
-            'dining table': '桌子'
-        }
-
-        if english:
+        elif english:
             text = ', '.join(
                 f'{count} {name}'
                 for name, count in objects.most_common(8)
             )
-            return (
+            response = (
                 f'The camera detected: {text}. '
                 'Object detection may not always be accurate.'
             )
+        else:
+            text = '、'.join(
+                f'{count} 個{OBJECT_NAMES.get(name, name)}'
+                for name, count in objects.most_common(8)
+            )
 
-        text = '、'.join(
-            f'{count} 個{names.get(name, name)}'
-            for name, count in objects.most_common(8)
-        )
-
-        return (
-            f'這次攝影機辨識到：{text}。'
-            '這是物件偵測結果，可能有誤判。'
-        )
+            response = (
+                f'這次攝影機辨識到：{text}。'
+                '這是物件偵測結果，可能有誤判。'
+            )
+        record('seen', response)
+        return response
 
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired):
         return message(

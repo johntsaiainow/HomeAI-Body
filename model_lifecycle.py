@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import subprocess
+from lmstudio_load_config import load_args
 
 CLI = Path.home() / '.lmstudio/bin/lms'
 
@@ -33,12 +34,13 @@ def prepare(mode, provider, model):
     if mode != 'online' and provider != 'neris-a':
         raise ValueError('Automatic unload/load is only configured for the neris-a LM Studio provider')
     # Cloud selection also frees local LLM memory. Embeddings are never unloaded.
-    rows = loaded()
     target = model if mode != 'online' else None
+    rows = loaded()
     if len(rows) == 1 and rows[0]['identifier'] == target:
         return
     if any(row.get('status', '').lower() not in ('idle', '') or row.get('queued', 0) for row in rows):
         raise ValueError('A local model is busy; wait for its request to finish before switching')
+    args = load_args(model) if target else []
     for row in rows:
         if row['identifier'] != target:
             run(['unload', row['identifier']])
@@ -46,6 +48,6 @@ def prepare(mode, provider, model):
     if any(row['identifier'] != target for row in remaining):
         raise ValueError('Old model is still loaded; new model was not loaded')
     if target and not any(row['identifier'] == target for row in remaining):
-        run(['load', model, '--identifier', model, '--yes'])
+        run(['load', model, '--identifier', model, '--yes', *args])
         if not any(row['identifier'] == target for row in loaded()):
             raise ValueError('New model loading was not confirmed; selection was not saved')

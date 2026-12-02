@@ -51,6 +51,54 @@ Desktop launchers can optionally start a local LM Studio server and load the con
 
 Model selection and dashboard behavior are documented in [model selection](docs/MODEL_SELECTION.md) and [LLM dashboard](docs/LLM_DASHBOARD.md). Saved playlists, replay and gesture commands are documented in [music commands](docs/MUSIC_COMMANDS.md).
 
+## Neris-A LLM-Wiki
+
+語音服務啟動後，Neris-A 會保存麥克風轉錄，以及攝影機辨物結果和物件出現或消失的觀察。Wiki 預設位於 `memory/llm-wiki/`，可用 `HOMEAI_WIKI_DIR` 指定其他資料夾。預設路徑已由 Git 忽略。
+
+```text
+memory/llm-wiki/
+├── README.md
+├── heard/YYYY-MM-DD/  語音轉錄
+├── seen/YYYY-MM-DD/   攝影機觀察
+└── pages/             主題 Markdown 頁
+```
+
+每筆紀錄各有一份 Markdown，包含來源、時間和原文。Wiki 保存文字，可從 `README.md` 找到各分類。
+
+| 語音或文字指令 | 行為 |
+|---|---|
+| 回顧記憶 | 依時間說出最近五筆紀錄 |
+| 回顧聽到的話 | 只回顧麥克風轉錄 |
+| 回顧看到的事 杯子 | 回顧含「杯子」的攝影機觀察 |
+| 整理記憶 杯子 | 用在地模型把最近符合的紀錄整理成口述摘要 |
+
+各指令都可加關鍵字。英文指令為 `recall memory`、`recall speech`、`recall observations` 和 `summarize memory`。摘要使用 Neris-A 的 Local 模型設定，模型無法使用時會直接朗讀原始紀錄。Wiki 回顧和摘要會把回答顯示在對話中，並依語音輸出設定朗讀。
+
+| 主題頁指令 | 行為 |
+|---|---|
+| 建立主題頁 杯子 | 取最近五筆符合「杯子」的來源，由本機模型整理成 `pages/杯子.md` |
+| 讀取主題頁 杯子 | 讀取並朗讀主題頁，也可讀手動放入 `pages/` 的 Markdown |
+| 更新主題頁 杯子 | 用符合的來源重整 Neris-A 建立的頁面 |
+
+主題頁包含內文和原始紀錄連結。模型離線時，Neris-A 會把來源摘錄寫成主題頁。英文指令是 `create wiki page`、`read wiki page` 和 `update wiki page`。
+
+
+### Pi 知識庫
+
+Neris-A 主機的官方擴充套件是 `@zosmaai/pi-llm-wiki`。啟用語音服務後，背景工作會把新增的語音與攝影機 Markdown 匯入專用的 `private/pi-wiki-vault/.llm-wiki/`，保留原始檔案。可用「同步知識庫」立即匯入、「整理知識庫」用本機模型處理一筆待整理來源，或「查詢知識庫 杯子」朗讀符合的頁面摘錄。
+
+手動加入資料時，把 UTF-8 Markdown 放在 Neris-A 主機的 `~/Neris-A/private/pi-wiki-vault/inbox/`，再說「同步知識庫」，或等下一次背景匯入。每個檔名只匯入一次。修訂後要保留為新來源時，請使用新檔名，例如 `咖啡筆記-v2.md`。匯入完成後可說「整理知識庫」建立或更新可查詢的頁面。
+
+在 Neris-A 主機可從專用 Pi 設定開啟套件，使用 `/wiki-ingest` 和 `/wiki-query`：
+
+```bash
+cd ~/Neris-A/private/pi-wiki-vault
+PI_CODING_AGENT_DIR="$PWD/console-agent" ~/.local/npm/bin/pi --approve --provider neris-a --model qwen/qwen3.5-9b
+```
+
+原始紀錄、套件安裝及知識庫資料都位於 Git 忽略的目錄。
+
+
 ## Source layout
 
 | Directory | Purpose |

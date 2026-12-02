@@ -6,6 +6,10 @@ Local preference: `config/llm-service.json` (ignored by Git). Template: `config/
 
 Optional configuration can enable localhost port 1234, CLI at `~/.lmstudio/bin/lms`, model auto-load, and owned-server stop on exit. No remote bind or CORS option is added.
 
+Optional `config/lmstudio-load.json` controls fresh loads from the service and model switcher. Set `models` to an object keyed by model ID, with integer `context_length` (1024–131072) and `parallel` (1–16) in each entry. Without the file, LM Studio uses its own defaults. The local settings file is ignored by Git.
+
+When the Neris-A model router is configured, startup uses its selected local model for the LM Studio provider. Cloud selection skips local model autoload. Without a router configuration, the service uses its configured model or Pi's matching local default.
+
 ## Start
 - Confirm LM Studio's server status and port. Reuse an already-running server; do not change its bind/auth settings or adopt ownership.
 - If stopped, first reject a conflicting listener, then use `lms daemon up` and `lms server start --port 1234 --bind 127.0.0.1`.
