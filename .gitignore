@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/README.md
+!/README-ZH-TW.md
 !/system.py
 !/llm_service.py
 !/model_router.py
