@@ -1,6 +1,12 @@
-# HomeAI-Body
+<p align="center"><img src="docs/branding/banner.svg" alt="HomeAI-Body — embodied AI foundation" width="100%"></p>
 
-[Traditional Chinese (Taiwan)](README-ZH-TW.md)
+<p align="center"><strong>Giving local intelligence a voice, a vision, and a body.</strong></p>
+
+<p align="center"><a href="README-ZH-TW.md">繁體中文</a> · <a href="docs/INSTALL.md">Installation</a> · <a href="docs/PRIVACY.md">Privacy &amp; safety</a> · <a href="docs/branding/logo.svg">Project logo</a></p>
+
+<p align="center"><img alt="Development: experimental" src="https://img.shields.io/badge/status-experimental-c69c61"> <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-163951"> <img alt="License: GPLv3 only" src="https://img.shields.io/badge/license-GPL--3.0--only-477f83"></p>
+
+---
 
 An experimental foundation for embodied AI assistants, with future development focused on **laboratory assistants, production assistants, and bartenders**. The current working character is **Neris-A**; multi-character configuration is planned, not yet implemented.
 
