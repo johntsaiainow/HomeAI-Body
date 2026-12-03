@@ -76,6 +76,11 @@
 !/demo/robot.mp4
 !/config/demo-assets-manifest.json
 
+# Original, project-owned vector branding assets (no runtime avatar media).
+!/docs/branding/
+/docs/branding/*
+!/docs/branding/*.svg
+
 # Screenshots explicitly supplied for the public README.
 !/docs/screenshots/
 /docs/screenshots/*
