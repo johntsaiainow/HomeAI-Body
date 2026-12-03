@@ -1,6 +1,12 @@
-# HomeAI-Body
+<p align="center"><img src="docs/branding/banner.svg" alt="HomeAI-Body — Neris-A 具身 AI 專案" width="100%"></p>
 
-[English](README.md)
+<p align="center"><strong>讓本地智慧擁有聲音、視覺與形體。</strong></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="docs/INSTALL.md">安裝指南</a> · <a href="docs/PRIVACY.md">隱私與安全</a> · <a href="docs/branding/logo.svg">專案 Logo</a></p>
+
+<p align="center"><img alt="Development: experimental" src="https://img.shields.io/badge/status-experimental-c69c61"> <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-163951"> <img alt="License: GPLv3 only" src="https://img.shields.io/badge/license-GPL--3.0--only-477f83"></p>
+
+---
 
 HomeAI-Body 是具身 AI 助理的實驗性基礎，未來將以**實驗室助理、生產助理與調酒助理**為主要發展方向。目前使用的角色是 **Neris-A**，多角色設定仍在規劃中。
 
